@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  dishes-system:
+    build: .
+    container_name: dishes-system
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - ADMIN_PIN=3739
+      - SESSION_SECRET=your-secret-key-change-in-production
+      - DB_PATH=/app/data/dishes.db
+    volumes:
+      # Persist database and uploaded images
+      - dishes-data:/app/data
+      - dishes-uploads:/app/public/uploads
+
+volumes:
+  dishes-data:
+  dishes-uploads:

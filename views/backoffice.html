@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backoffice - Dish Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: white;
+      padding: 16px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      background: none;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .logout-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: #1a1a1a;
+    }
+
+    .tab.active {
+      color: #1a1a1a;
+      border-bottom-color: #1a1a1a;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    /* Breadcrumb navigation */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .breadcrumb-link {
+      color: #666;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+
+    .breadcrumb-link:hover {
+      background: #f0f0f0;
+      color: #1a1a1a;
+    }
+
+    .breadcrumb-separator {
+      color: #ccc;
+      font-size: 12px;
+    }
+
+    .breadcrumb-current {
+      font-weight: 600;
+      color: #1a1a1a;
+      font-size: 14px;
+    }
+
+    .home-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: #f0f0f0;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .home-btn:hover {
+      background: #e0e0e0;
+    }
+
+    .home-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: #666;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .add-btn {
+      padding: 10px 20px;
+      background: #1a1a1a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .add-btn:hover {
+      background: #333;
+    }
+
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .folder-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .folder-card:hover {
+      border-color: #e0e0e0;
+    }
+
+    .folder-card.selected {
+      border-color: #1a1a1a;
+    }
+
+    .folder-icon {
+      margin-bottom: 12px;
+    }
+
+    .folder-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: #666;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .folder-icon svg.filled {
+      fill: #666;
+      stroke: none;
+    }
+
+    .folder-name {
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .folder-count {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .folder-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .folder-actions button {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+      background: white;
+      color: #666;
+    }
+
+    .folder-actions button:hover {
+      background: #f5f5f5;
+    }
+
+    .folder-actions .delete-btn:hover {
+      background: #fee;
+      border-color: #fcc;
+      color: #c00;
+    }
+
+    .dishes-section {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+      display: none;
+    }
+
+    .dishes-section.visible {
+      display: block;
+    }
+
+    .dishes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: none;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .back-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .dish-card {
+      background: #f9f9f9;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .dish-image {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #e0e0e0;
+    }
+
+    .dish-placeholder {
+      width: 100%;
+      height: 160px;
+      background: #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 40px;
+    }
+
+    .dish-info {
+      padding: 16px;
+    }
+
+    .dish-name {
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .dish-notes {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dish-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .dish-actions button {
+      flex: 1;
+      padding: 8px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+      background: white;
+      color: #666;
+    }
+
+    .dish-actions button:hover {
+      background: #f5f5f5;
+    }
+
+    .dish-actions .delete-btn:hover {
+      background: #fee;
+      border-color: #fcc;
+      color: #c00;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.visible {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #1a1a1a;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Icon Picker */
+    .icon-picker-label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .icon-option {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-option:hover {
+      border-color: #999;
+      background: #f9f9f9;
+    }
+
+    .icon-option.selected {
+      border-color: #1a1a1a;
+      background: #f0f0f0;
+    }
+
+    .icon-option svg {
+      width: 24px;
+      height: 24px;
+      stroke: #666;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .icon-option svg.filled {
+      fill: #666;
+      stroke: none;
+    }
+
+    .image-upload {
+      border: 2px dashed #e0e0e0;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .image-upload:hover {
+      border-color: #999;
+    }
+
+    .image-upload.has-image {
+      padding: 0;
+      border-style: solid;
+    }
+
+    .image-upload img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .image-upload-text {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background: white;
+      border: 1px solid #e0e0e0;
+      color: #666;
+    }
+
+    .cancel-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .save-btn {
+      background: #1a1a1a;
+      border: none;
+      color: white;
+    }
+
+    .save-btn:hover {
+      background: #333;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #666;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* Preview Modal - mimics staff view */
+    .preview-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+
+    .preview-overlay.visible {
+      display: flex;
+    }
+
+    .preview-container {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 1000px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .preview-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #f9f9f9;
+    }
+
+    .preview-badge {
+      background: #1a1a1a;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .preview-close {
+      width: 48px;
+      height: 48px;
+      border: none;
+      background: #f0f0f0;
+      border-radius: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .preview-close:hover {
+      background: #e0e0e0;
+    }
+
+    .preview-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      flex: 1;
+    }
+
+    .preview-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 40px;
+    }
+
+    .preview-image-container {
+      flex: 1;
+      max-width: 60%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      object-fit: contain;
+    }
+
+    .preview-no-image {
+      width: 100%;
+      max-width: 400px;
+      height: 250px;
+      background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-no-image svg {
+      width: 64px;
+      height: 64px;
+      stroke: #ccc;
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .preview-notes-container {
+      flex: 1;
+      max-width: 40%;
+    }
+
+    .preview-notes-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .preview-notes {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #333;
+      white-space: pre-wrap;
+    }
+
+    .preview-notes:empty::before {
+      content: 'No notes added';
+      color: #999;
+      font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+      .preview-content {
+        flex-direction: column;
+      }
+
+      .preview-image-container,
+      .preview-notes-container {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">De Beurs - Gerechten Management 🔥</div>
+    <a href="/backoffice/logout" class="logout-btn">Logout</a>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-dept="kitchen">Keuken</div>
+    <div class="tab" data-dept="bar">Bar</div>
+  </div>
+
+  <div class="container">
+    <!-- Navigation Header -->
+    <div class="section-header">
+      <div class="breadcrumb" id="breadcrumb">
+        <h2 class="section-title">Folders</h2>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="add-btn" id="addFolderBtn">+ Add Folder</button>
+        <button class="add-btn" id="addDishBtn" style="display: none;">+ Add Dish</button>
+      </div>
+    </div>
+
+    <!-- Content Area (folders and dishes together) -->
+    <div id="contentArea">
+      <div class="folders-grid" id="foldersGrid"></div>
+      <div class="dishes-grid" id="dishesGrid" style="margin-top: 24px;"></div>
+    </div>
+  </div>
+
+  <!-- Folder Modal -->
+  <div class="modal-overlay" id="folderModal">
+    <div class="modal">
+      <h2 id="folderModalTitle">Add Folder</h2>
+      <form id="folderForm">
+        <div class="form-group">
+          <label>Folder Name</label>
+          <input type="text" id="folderName" required placeholder="e.g., Starters, Main Courses">
+        </div>
+        <div class="form-group">
+          <label>Icon</label>
+          <div class="icon-picker" id="iconPicker"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" onclick="closeFolderModal()">Cancel</button>
+          <button type="submit" class="save-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dish Modal -->
+  <div class="modal-overlay" id="dishModal">
+    <div class="modal">
+      <h2 id="dishModalTitle">Add Dish</h2>
+      <form id="dishForm">
+        <div class="form-group">
+          <label>Photo</label>
+          <div class="image-upload" id="imageUpload" onclick="document.getElementById('dishImage').click()">
+            <div class="image-upload-text">Click to upload image</div>
+          </div>
+          <input type="file" id="dishImage" accept="image/*" hidden>
+        </div>
+        <div class="form-group">
+          <label>Dish Name</label>
+          <input type="text" id="dishName" required placeholder="e.g., Caesar Salad">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="dishNotes" placeholder="Prep instructions, ingredients, tips..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" onclick="closeDishModal()">Cancel</button>
+          <button type="submit" class="save-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Modal (mimics staff view) -->
+  <div class="preview-overlay" id="previewModal">
+    <div class="preview-container">
+      <div class="preview-header">
+        <button class="preview-close" onclick="closePreview()">×</button>
+        <h2 class="preview-title" id="previewTitle">Dish Name</h2>
+        <span class="preview-badge">Staff Preview</span>
+      </div>
+      <div class="preview-content">
+        <div class="preview-image-container" id="previewImageContainer">
+          <!-- Image or placeholder will be inserted here -->
+        </div>
+        <div class="preview-notes-container">
+          <div class="preview-notes-label">Notes</div>
+          <div class="preview-notes" id="previewNotes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Icon definitions - relevant for kitchen and bar
+    const ICONS = {
+      // Default
+      folder: '<svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>',
+      // Kitchen - Food
+      plate: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>',
+      utensils: '<svg viewBox="0 0 24 24"><path d="M3 3v9a3 3 0 006 0V3M6 3v18M18 3a3 3 0 00-3 3v6h6V6a3 3 0 00-3-3zM18 12v9"/></svg>',
+      chef: '<svg viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 017.41 6a5.11 5.11 0 011.05-1.54 5 5 0 017.08 0A5.11 5.11 0 0116.59 6 4 4 0 0118 13.87V21H6v-7.13z"/><path d="M6 17h12"/></svg>',
+      flame: '<svg viewBox="0 0 24 24"><path d="M12 2c.5 2.5 2 4 2 7a4 4 0 11-8 0c0-3 1.5-4.5 2-7 .83 1.17 2.17 2 4 0zM10 13a2 2 0 104 0c0-1-1-2-2-3-1 1-2 2-2 3z"/></svg>',
+      fish: '<svg viewBox="0 0 24 24"><path d="M2 16s1-4 5-4 5 4 5 4-1 4-5 4-5-4-5-4z"/><path d="M12 12s2-4 6-4 4 4 4 4-0 4-4 4-6-4-6-4z"/><circle cx="16" cy="12" r="1" class="filled"/></svg>',
+      carrot: '<svg viewBox="0 0 24 24"><path d="M2 22l8-8M7 17l-3 3M14 14l-5-5M15.25 8.75L22 2l-3.14.54-1.08 1.08"/><path d="M20 6l-5.5 5.5"/><path d="M9 15c-1.5-1.5-3-6 2-11"/></svg>',
+      soup: '<svg viewBox="0 0 24 24"><path d="M3 11h18v2a8 8 0 01-8 8h-2a8 8 0 01-8-8v-2z"/><path d="M3 11c0-2.5 2-4 4-4M12 7V3M8 7V5"/></svg>',
+      pizza: '<svg viewBox="0 0 24 24"><path d="M12 2L2 19.5h20L12 2z"/><circle cx="10" cy="13" r="1.5" class="filled"/><circle cx="14" cy="15" r="1.5" class="filled"/><circle cx="11" cy="17" r="1" class="filled"/></svg>',
+      cake: '<svg viewBox="0 0 24 24"><path d="M4 16v5h16v-5"/><path d="M4 11h16v5H4z"/><path d="M12 4v3"/><path d="M8 7h8"/><circle cx="12" cy="4" r="1" class="filled"/></svg>',
+      icecream: '<svg viewBox="0 0 24 24"><path d="M12 21l-4-12h8l-4 12z"/><circle cx="12" cy="6" r="4"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/></svg>',
+      // Bar - Drinks
+      beer: '<svg viewBox="0 0 24 24"><path d="M5 6h10v13a2 2 0 01-2 2H7a2 2 0 01-2-2V6z"/><path d="M15 8h2a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><path d="M5 10h10"/></svg>',
+      wine: '<svg viewBox="0 0 24 24"><path d="M8 2h8l-1 9a4 4 0 01-3 3.83V21h4M8 21h8M12 14.83V21"/><path d="M7 11a5 5 0 0010 0V2H7v9z"/></svg>',
+      cocktail: '<svg viewBox="0 0 24 24"><path d="M4 4h16l-6 8v6h4v2H6v-2h4v-6L4 4z"/><path d="M7 8h10"/></svg>',
+      martini: '<svg viewBox="0 0 24 24"><path d="M4 4l8 8 8-8H4z"/><path d="M12 12v8"/><path d="M8 20h8"/></svg>',
+      shot: '<svg viewBox="0 0 24 24"><path d="M6 6h12l-1 14H7L6 6z"/><path d="M4 6h16"/></svg>',
+      bottle: '<svg viewBox="0 0 24 24"><path d="M10 2h4v4l2 2v14H8V8l2-2V2z"/><path d="M10 2h4"/></svg>',
+      coffee: '<svg viewBox="0 0 24 24"><path d="M3 10h14v7a4 4 0 01-4 4H7a4 4 0 01-4-4v-7z"/><path d="M17 10h2a2 2 0 012 2v2a2 2 0 01-2 2h-2"/><path d="M5 6c0-1 .5-2 2-2s2 1 2 2M10 6c0-1 .5-2 2-2s2 1 2 2"/></svg>',
+      tea: '<svg viewBox="0 0 24 24"><path d="M4 11h12v6a4 4 0 01-4 4H8a4 4 0 01-4-4v-6z"/><path d="M16 11h2a2 2 0 012 2v1a2 2 0 01-2 2h-2"/><path d="M6 11V8a4 4 0 018 0v3"/></svg>',
+      juice: '<svg viewBox="0 0 24 24"><path d="M8 3h8l1 5H7l1-5z"/><path d="M7 8h10l-1 13H8L7 8z"/><path d="M12 3v2"/></svg>',
+      water: '<svg viewBox="0 0 24 24"><path d="M12 2c-4 4-6 7-6 11a6 6 0 1012 0c0-4-2-7-6-11z"/></svg>',
+      milkshake: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-2 14H7L5 8z"/><path d="M8 8l1-4h6l1 4"/><circle cx="12" cy="4" r="2"/><path d="M9 12h6M9 16h6"/></svg>',
+      smoothie: '<svg viewBox="0 0 24 24"><path d="M6 10h12l-1 12H7l-1-12z"/><path d="M6 10l1-4h10l1 4"/><path d="M17 6c1-2 2-3 2-3"/><circle cx="10" cy="15" r="1" class="filled"/><circle cx="14" cy="14" r="1" class="filled"/></svg>',
+    };
+
+    let currentDepartment = 'kitchen';
+    let currentFolder = null;
+    let currentBreadcrumb = [];
+    let editingFolderId = null;
+    let editingDishId = null;
+    let selectedImageFile = null;
+    let selectedIcon = 'folder';
+
+    // Home icon SVG
+    const HOME_ICON = '<svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>';
+
+    // Initialize icon picker
+    function initIconPicker() {
+      const picker = document.getElementById('iconPicker');
+      picker.innerHTML = Object.entries(ICONS).map(([key, svg]) => `
+        <button type="button" class="icon-option ${key === 'folder' ? 'selected' : ''}" data-icon="${key}">
+          ${svg}
+        </button>
+      `).join('');
+
+      picker.querySelectorAll('.icon-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          picker.querySelectorAll('.icon-option').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedIcon = btn.dataset.icon;
+        });
+      });
+    }
+
+    function selectIcon(iconKey) {
+      selectedIcon = iconKey || 'folder';
+      const picker = document.getElementById('iconPicker');
+      picker.querySelectorAll('.icon-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.icon === selectedIcon);
+      });
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentDepartment = tab.dataset.dept;
+        currentFolder = null;
+        currentBreadcrumb = [];
+        loadRootFolders();
+      });
+    });
+
+    // Load root folders for current department
+    async function loadRootFolders() {
+      try {
+        const res = await fetch(`/api/departments/${currentDepartment}/folders`);
+        const folders = await res.json();
+        currentFolder = null;
+        currentBreadcrumb = [];
+        renderContent(folders, []);
+        updateBreadcrumb();
+      } catch (err) {
+        console.error('Error loading folders:', err);
+      }
+    }
+
+    // Load folder contents (subfolders + dishes)
+    async function loadFolderContents(folderId) {
+      try {
+        const res = await fetch(`/api/folders/${folderId}`);
+        const data = await res.json();
+        currentFolder = folderId;
+        currentBreadcrumb = data.breadcrumb;
+        renderContent(data.subfolders, data.dishes);
+        updateBreadcrumb();
+      } catch (err) {
+        console.error('Error loading folder:', err);
+      }
+    }
+
+    // Update breadcrumb display
+    function updateBreadcrumb() {
+      const breadcrumb = document.getElementById('breadcrumb');
+      const deptName = currentDepartment === 'kitchen' ? 'Keuken' : 'Bar';
+
+      // Show/hide Add Dish button based on whether we're in a folder
+      document.getElementById('addDishBtn').style.display = currentFolder ? 'block' : 'none';
+
+      if (currentBreadcrumb.length === 0) {
+        // At root level
+        breadcrumb.innerHTML = `<h2 class="section-title">${deptName} - Folders</h2>`;
+      } else {
+        // In a folder - show clickable breadcrumb
+        let html = `<button class="home-btn" onclick="goHome()" title="Home">${HOME_ICON}</button>`;
+        html += `<span class="breadcrumb-link" onclick="goHome()">${deptName}</span>`;
+
+        currentBreadcrumb.forEach((item, index) => {
+          html += `<span class="breadcrumb-separator">›</span>`;
+          if (index < currentBreadcrumb.length - 1) {
+            html += `<span class="breadcrumb-link" onclick="openFolder(${item.id})">${escapeHtml(item.name)}</span>`;
+          } else {
+            html += `<span class="breadcrumb-current">${escapeHtml(item.name)}</span>`;
+          }
+        });
+
+        breadcrumb.innerHTML = html;
+      }
+    }
+
+    // Go back to department root
+    function goHome() {
+      loadRootFolders();
+    }
+
+    // Render both folders and dishes in content area
+    function renderContent(folders, dishes) {
+      const foldersGrid = document.getElementById('foldersGrid');
+      const dishesGrid = document.getElementById('dishesGrid');
+
+      // Render folders
+      if (folders.length === 0 && dishes.length === 0 && !currentFolder) {
+        foldersGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon"><svg viewBox="0 0 24 24" width="48" height="48" stroke="#999" stroke-width="1.5" fill="none"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg></div>
+            <p>No folders yet. Create one to get started.</p>
+          </div>
+        `;
+        dishesGrid.innerHTML = '';
+        return;
+      }
+
+      if (folders.length > 0) {
+        foldersGrid.innerHTML = folders.map(folder => {
+          const iconSvg = ICONS[folder.icon] || ICONS.folder;
+          return `
+            <div class="folder-card" onclick="openFolder(${folder.id})">
+              <div class="folder-icon">${iconSvg}</div>
+              <div class="folder-name">${escapeHtml(folder.name)}</div>
+              <div class="folder-actions" onclick="event.stopPropagation()">
+                <button onclick="editFolder(${folder.id}, '${folder.name.replace(/'/g, "\\'")}', '${folder.icon || 'folder'}')">Edit</button>
+                <button class="delete-btn" onclick="deleteFolder(${folder.id})">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        foldersGrid.innerHTML = '';
+      }
+
+      // Render dishes
+      if (dishes.length > 0) {
+        dishesGrid.innerHTML = dishes.map(dish => `
+          <div class="dish-card">
+            <div style="position: relative; cursor: pointer;" onclick="previewDish(${dish.id})">
+              ${dish.image_path
+                ? `<img class="dish-image" src="${dish.image_path}" alt="${escapeHtml(dish.name)}">`
+                : `<div class="dish-placeholder">🍽️</div>`
+              }
+            </div>
+            <div class="dish-info">
+              <div class="dish-name">${escapeHtml(dish.name)}</div>
+              <div class="dish-notes">${escapeHtml(dish.notes || '')}</div>
+              <div class="dish-actions">
+                <button onclick="previewDish(${dish.id})">Preview</button>
+                <button onclick="editDish(${dish.id})">Edit</button>
+                <button class="delete-btn" onclick="deleteDish(${dish.id})">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else if (currentFolder && folders.length === 0) {
+        dishesGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🍽️</div>
+            <p>This folder is empty. Add subfolders or dishes.</p>
+          </div>
+        `;
+      } else {
+        dishesGrid.innerHTML = '';
+      }
+    }
+
+    // Open folder to see its contents
+    function openFolder(folderId) {
+      loadFolderContents(folderId);
+    }
+
+    // Folder Modal
+    document.getElementById('addFolderBtn').addEventListener('click', () => {
+      editingFolderId = null;
+      const title = currentFolder ? 'Add Subfolder' : 'Add Folder';
+      document.getElementById('folderModalTitle').textContent = title;
+      document.getElementById('folderName').value = '';
+      selectIcon('folder');
+      document.getElementById('folderModal').classList.add('visible');
+    });
+
+    function editFolder(id, name, icon) {
+      editingFolderId = id;
+      document.getElementById('folderModalTitle').textContent = 'Edit Folder';
+      document.getElementById('folderName').value = name;
+      selectIcon(icon);
+      document.getElementById('folderModal').classList.add('visible');
+    }
+
+    function closeFolderModal() {
+      document.getElementById('folderModal').classList.remove('visible');
+    }
+
+    document.getElementById('folderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('folderName').value.trim();
+      if (!name) return;
+
+      try {
+        if (editingFolderId) {
+          await fetch(`/api/folders/${editingFolderId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, icon: selectedIcon })
+          });
+        } else {
+          // Create folder with optional parentId
+          const body = {
+            name,
+            icon: selectedIcon,
+            departmentSlug: currentDepartment
+          };
+          if (currentFolder) {
+            body.parentId = currentFolder;
+          }
+          await fetch('/api/folders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        }
+        closeFolderModal();
+        // Reload current view
+        if (currentFolder) {
+          loadFolderContents(currentFolder);
+        } else {
+          loadRootFolders();
+        }
+      } catch (err) {
+        console.error('Error saving folder:', err);
+      }
+    });
+
+    async function deleteFolder(id) {
+      if (!confirm('Delete this folder and all its contents?')) return;
+      try {
+        await fetch(`/api/folders/${id}`, { method: 'DELETE' });
+        // Reload current view
+        if (currentFolder) {
+          loadFolderContents(currentFolder);
+        } else {
+          loadRootFolders();
+        }
+      } catch (err) {
+        console.error('Error deleting folder:', err);
+      }
+    }
+
+    // Dish Modal
+    document.getElementById('addDishBtn').addEventListener('click', () => {
+      editingDishId = null;
+      selectedImageFile = null;
+      document.getElementById('dishModalTitle').textContent = 'Add Dish';
+      document.getElementById('dishName').value = '';
+      document.getElementById('dishNotes').value = '';
+      document.getElementById('dishImage').value = '';
+      resetImageUpload();
+      document.getElementById('dishModal').classList.add('visible');
+    });
+
+    async function editDish(id) {
+      editingDishId = id;
+      selectedImageFile = null;
+      document.getElementById('dishModalTitle').textContent = 'Edit Dish';
+
+      try {
+        const res = await fetch(`/api/dishes/${id}`);
+        const dish = await res.json();
+        document.getElementById('dishName').value = dish.name;
+        document.getElementById('dishNotes').value = dish.notes || '';
+
+        if (dish.image_path) {
+          const upload = document.getElementById('imageUpload');
+          upload.innerHTML = `<img src="${dish.image_path}" alt="Preview">`;
+          upload.classList.add('has-image');
+        } else {
+          resetImageUpload();
+        }
+
+        document.getElementById('dishModal').classList.add('visible');
+      } catch (err) {
+        console.error('Error loading dish:', err);
+      }
+    }
+
+    function closeDishModal() {
+      document.getElementById('dishModal').classList.remove('visible');
+    }
+
+    function resetImageUpload() {
+      const upload = document.getElementById('imageUpload');
+      upload.innerHTML = '<div class="image-upload-text">Click to upload image</div>';
+      upload.classList.remove('has-image');
+    }
+
+    document.getElementById('dishImage').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        selectedImageFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const upload = document.getElementById('imageUpload');
+          upload.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+          upload.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('dishForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('dishName').value.trim();
+      const notes = document.getElementById('dishNotes').value.trim();
+      if (!name) return;
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('notes', notes);
+      if (selectedImageFile) {
+        formData.append('image', selectedImageFile);
+      }
+
+      try {
+        if (editingDishId) {
+          await fetch(`/api/dishes/${editingDishId}`, {
+            method: 'PUT',
+            body: formData
+          });
+        } else {
+          formData.append('folderId', currentFolder);
+          await fetch('/api/dishes', {
+            method: 'POST',
+            body: formData
+          });
+        }
+        closeDishModal();
+        loadFolderContents(currentFolder);
+      } catch (err) {
+        console.error('Error saving dish:', err);
+      }
+    });
+
+    async function deleteDish(id) {
+      if (!confirm('Delete this dish?')) return;
+      try {
+        await fetch(`/api/dishes/${id}`, { method: 'DELETE' });
+        loadFolderContents(currentFolder);
+      } catch (err) {
+        console.error('Error deleting dish:', err);
+      }
+    }
+
+    // Preview dish (staff view preview)
+    async function previewDish(id) {
+      try {
+        const res = await fetch(`/api/dishes/${id}`);
+        const dish = await res.json();
+
+        document.getElementById('previewTitle').textContent = dish.name;
+
+        const imageContainer = document.getElementById('previewImageContainer');
+        if (dish.image_path) {
+          imageContainer.innerHTML = `<img class="preview-image" src="${dish.image_path}" alt="${escapeHtml(dish.name)}">`;
+        } else {
+          imageContainer.innerHTML = `
+            <div class="preview-no-image">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>
+            </div>
+          `;
+        }
+
+        document.getElementById('previewNotes').textContent = dish.notes || '';
+        document.getElementById('previewModal').classList.add('visible');
+      } catch (err) {
+        console.error('Error loading dish for preview:', err);
+      }
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.remove('visible');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('visible');
+        }
+      });
+    });
+
+    // Close preview on overlay click
+    document.getElementById('previewModal').addEventListener('click', (e) => {
+      if (e.target.id === 'previewModal') {
+        closePreview();
+      }
+    });
+
+    // Initial load
+    initIconPicker();
+    loadRootFolders();
+  </script>
+</body>
+</html>
